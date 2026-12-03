@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>FEBC Management System</title>
+<style>
+/* Layout: one band per role, each a responsive grid of capability chips.
+   Deliberately light-only: this is projected in a lit room and printed. */
+:root {
+  --paper: #fbfaf7;
+  --card: #ffffff;
+  --ink: #1d2024;
+  --ink-soft: #5b6168;
+  --rule: #ddd8cf;
+
+  --live: #1f6b4a;
+  --live-bg: #e6f2eb;
+  --part: #8a5a12;
+  --part-bg: #fbf0dc;
+  --none: #6a7078;
+  --none-bg: #f1efeb;
+  --ask: #2a4f8f;
+  --ask-bg: #e6edf9;
+
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 56px;
+}
+
+header.masthead { border-bottom: 2px solid var(--ink); padding-bottom: 16px; }
+
+h1 {
+  font-family: var(--serif);
+  font-size: clamp(1.6rem, 3.2vw, 2.3rem);
+  line-height: 1.15;
+  margin: 0 0 6px;
+  text-wrap: balance;
+  letter-spacing: -0.01em;
+}
+
+.standfirst { margin: 0; color: var(--ink-soft); max-width: 62ch; }
+
+.tryit {
+  margin: 16px 0 0; padding: 10px 14px; background: var(--ask-bg);
+  border: 1px solid var(--rule); border-radius: 4px; font-size: 0.92rem; line-height: 1.6;
+}
+.tryit b { color: var(--ask); }
+
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 18px;
+  padding: 12px 14px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+}
+
+.legend b { font-weight: 600; font-size: 0.82rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-soft); align-self: center; }
+
+.key { display: inline-flex; align-items: center; gap: 7px; font-size: 0.88rem; }
+.key i { width: 11px; height: 11px; border-radius: 50%; flex: none; }
+.key.live i { background: var(--live); }
+.key.part i { background: var(--part); }
+.key.none i { background: transparent; border: 2px solid var(--none); }
+
+section.role { margin-top: 34px; break-inside: avoid; }
+
+.role-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--rule); padding-bottom: 7px; }
+.role-head h2 { font-family: var(--serif); font-size: 1.3rem; margin: 0; font-weight: 600; }
+.role-head p { margin: 0; color: var(--ink-soft); font-size: 0.9rem; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 9px; margin-top: 14px; }
+
+.item {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  min-width: 0;
+  position: relative;
+  padding: 10px 12px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-left-width: 4px;
+  border-radius: 3px;
+}
+.item span { min-width: 0; }
+.item b { font-weight: 600; }
+.item .note { display: block; font-size: 0.8rem; color: var(--ink-soft); margin-top: 2px; }
+.item i { width: 11px; height: 11px; border-radius: 50%; flex: none; margin-top: 5px; }
+
+.item.live { border-left-color: var(--live); }
+.item.live i { background: var(--live); }
+.item.part { border-left-color: var(--part); background: var(--part-bg); }
+.item.part i { background: var(--part); }
+.item.none { border-left-color: var(--none); background: var(--none-bg); color: var(--ink-soft); }
+.item.none i { background: transparent; border: 2px solid var(--none); }
+
+/* The label is never a link. One small mark sits in the corner instead: a page of
+   blue underlines reads as a list of links rather than a list of things the system
+   does. */
+.item ul { margin: 4px 0 0; padding-left: 0; list-style: none; }
+.item li { position: relative; padding-left: 36px; font-size: 0.86rem; color: var(--ink-soft); margin-top: 2px; }
+.item li::before { content: "\2013"; position: absolute; left: 22px; }
+.item li.lnk::before { content: none; }
+.item li.gap { color: var(--part); }
+.item li.gap em { font-style: normal; color: var(--part); }
+
+/* A box with the arrow leaving its corner: the usual sign for "opens elsewhere".
+   Drawn as a mask so one rule recolours it when the link has been followed. */
+.item .go {
+  display: inline-block; width: 12px; height: 12px; vertical-align: -1px;
+  background-color: var(--ask);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/%3E%3Cpolyline points='15 3 21 3 21 9'/%3E%3Cline x1='10' y1='14' x2='21' y2='3'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/%3E%3Cpolyline points='15 3 21 3 21 9'/%3E%3Cline x1='10' y1='14' x2='21' y2='3'/%3E%3C/svg%3E") center / contain no-repeat;
+  text-decoration: none;
+}
+.item li.lnk .go { position: absolute; left: 19px; top: 3px; }
+.item li .shot { position: absolute; left: 1px; top: 3px; }
+.item .go:hover { background-color: var(--ink); }
+
+/* A screenshot opens over the page, so it gets a mark of its own: this one does
+   not take you anywhere. */
+.shot {
+  display: inline-block; width: 13px; height: 13px; vertical-align: -1px;
+  padding: 0; border: 0; cursor: pointer; background-color: var(--ink-soft);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='2'/%3E%3Ccircle cx='8.5' cy='8.5' r='1.6'/%3E%3Cpath d='M21 15l-5-5L5 21'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='2'/%3E%3Ccircle cx='8.5' cy='8.5' r='1.6'/%3E%3Cpath d='M21 15l-5-5L5 21'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.shot:hover { background-color: var(--ink); }
+.shot:focus-visible { outline: 2px solid var(--ask); outline-offset: 2px; }
+
+#shot-view {
+  position: fixed; inset: 0; z-index: 20; display: none;
+  align-items: center; justify-content: center;
+  background: rgba(16, 18, 21, 0.88); padding: 44px 56px 52px;
+}
+#shot-view[open] { display: flex; }
+/* Fills the space rather than sitting at its own size: a screenshot shown to a
+   room is worth more large than sharp. */
+#shot-view img {
+  width: 100%; height: 100%; object-fit: contain;
+  border-radius: 5px; background: #fff;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+#shot-view .step {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 40px; height: 40px; border-radius: 50%; border: 0; cursor: pointer;
+  background: rgba(255, 255, 255, 0.14); color: #fff;
+  font-size: 20px; line-height: 1; display: flex; align-items: center; justify-content: center;
+}
+#shot-view .step:hover { background: rgba(255, 255, 255, 0.28); }
+#shot-view .step.prev { left: 10px; }
+#shot-view .step.next { right: 10px; }
+#shot-view p {
+  position: absolute; bottom: 16px; left: 0; right: 0; text-align: center;
+  color: rgba(255, 255, 255, 0.7); font-size: 0.85rem; margin: 0;
+}
+#shot-view p b { color: #fff; font-weight: 600; }
+@media print { .shot, #shot-view { display: none !important; } }
+.item .go:focus-visible { outline: 2px solid var(--ask); outline-offset: 2px; }
+/* Followed: the colour a visited link has always been. */
+.item .go.seen { background-color: #7b3fa0; }
+
+.sub { font-family: var(--sans); font-size: 0.76rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); margin: 18px 0 0; font-weight: 600; }
+
+footer.close { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--rule); color: var(--ink-soft); font-size: 0.9rem; max-width: 72ch; }
+footer.close p { margin: 0 0 9px; }
+footer.close strong { color: var(--ink); }
+
+@media print {
+  body { background: #fff; font-size: 10.5pt; }
+  .wrap { padding-block: 0; max-width: none; }
+  section.role { margin-top: 20px; }
+  .item { background: #fff !important; padding-right: 12px; }
+  .item .go { display: none; }
+}
+
+.toc { margin: 14px 0 0; padding: 10px 14px; border: 1px solid var(--rule); border-radius: 7px; background: #fff; font-size: 0.88rem; }
+.toc p { margin: 0; }
+.toc p + p { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--rule); }
+.toc b { font-weight: 600; margin-right: 4px; }
+.toc a { color: var(--ask); }
+section.role { scroll-margin-top: 14px; }
+@media print { .toc { display: none; } }
+
+.item li em.aside { font-style: normal; color: var(--ink-soft); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="masthead">
+  <h1>FEBC Management System</h1>
+  <p class="standfirst">Every capability the system has or will have, as at 26 November 2026, grouped
+  by who uses it. Colour shows how far along each one is.</p>
+
+  <div class="legend">
+    <b>Key</b>
+    <span class="key live"><i></i> Fulfilled</span>
+    <span class="key part"><i></i> Partly fulfilled</span>
+    <span class="key none"><i></i> Not yet</span>
+  </div>
+
+  <p class="tryit"><b>Try any of it.</b>
+    Every link below opens the real system on its test site, where all the people and
+    records are invented. Signing in as a student, a lecturer or the office needs an
+    access code &mdash; ask Sam for one.</p>
+<nav class="toc">
+  <p><b>Use cases</b>
+    <a href="#everyone">Everyone</a> &middot; <a href="#office">The office</a> &middot;
+    <a href="#lecturers">Lecturers</a> &middot; <a href="#students">Students</a> &middot;
+    <a href="#system">The system itself</a></p>
+</nav>
+
+</header>
+
+<section class="role" id="everyone">
+  <div class="role-head">
+    <h2>Everyone</h2>
+    <p>No account needed</p>
+  </div>
+  <div class="grid">
+    <div class="item live"><i></i><span><b>View the public pages</b><ul><li class="lnk"><button type="button" class="shot" data-shots="screenshots/public-home.jpg|screenshots/public-footer.jpg" data-captions="the home page|the footer, on every page" aria-label="Screenshots: the home page"></button><a class="go" href="https://febc-staging-dl3fe6bkdq-as.a.run.app/" target="_blank" rel="noopener"></a>The site itself</li><li class="lnk"><button type="button" class="shot" data-shots="screenshots/public-menu-college.jpg|screenshots/public-menu-about.jpg" data-captions="the College menu|the About FEBC menu" aria-label="Screenshots: the College menu"></button><a class="go" href="https://febc-staging-dl3fe6bkdq-as.a.run.app/college" target="_blank" rel="noopener"></a>Everything reachable from the menus</li><li class="lnk"><button type="button" class="shot" data-shots="screenshots/public-search.jpg" data-captions="searching any page" aria-label="Screenshots: searching any page"></button><a class="go" href="https://febc-staging-dl3fe6bkdq-as.a.run.app/" target="_blank" rel="noopener"></a>Search across the whole site</li><li class="lnk"><button type="button" class="shot" data-shots="screenshots/join.jpg" data-captions="the Join FEBC page" aria-label="Screenshots: the Join FEBC page"></button><a class="go" href="https://febc-staging-dl3fe6bkdq-as.a.run.app/join" target="_blank" rel="noopener"></a>Join FEBC page</li><li class="lnk"><button type="button" class="shot" data-shots="screenshots/public-semester-timetable.jpg|screenshots/public-semester-timetable-proto-1.jpg|screenshots/public-semester-timetable-proto-2.jpg" data-captions="the semester timetable|being built &mdash; the whole timetable, with a button to pick your own courses|the same page with three courses picked" aria-label="Screenshots: the semester timetable"></button><a class="go" href="https://febc-staging-dl3fe6bkdq-as.a.run.app/college/academics/semester-timetable" target="_blank" rel="noopener"></a>Semester timetable</li><li class="lnk"><button type="button" class="shot" data-shots="screenshots/public-btfe-brochure.jpg|screenshots/public-btfe-brochure-2.jpg|screenshots/public-btfe-page.jpg" data-captions="page 1 &mdash; the day classes|page 2 &mdash; the night and online classes, and how to register|the same courses as a page on the site, being built now" aria-label="Screenshots: the BTFE brochure for January to April 2027"></button><a class="go" href="https://drive.google.com/file/d/1Xtck81TjqY5WklwkoJFOL2r0-MBphudk/view" target="_blank" rel="noopener"></a>BTFE brochure <em class="aside">&mdash; January to April 2027, and the page it will live on</em></li></ul></span></div>
+    <div class="item live"><i></i><span><b>Account access</b><ul><li class="lnk"><button type="button" class="shot" data-shots="screenshots/apply-for-account.jpg" data-captions="the application form" aria-label="Screenshots: the application form"></button><a class="go" href="https://febc-staging-dl3fe6bkdq-as.a.run.app/join" target="_blank" rel="noopener"></a>Apply for an account</li><li class="lnk"><button type="button" class="shot" data-shots="screenshots/public-sign-in.jpg|screenshots/sign-in.jpg" data-captions="the sign-in entry point|the sign-in card" aria-label="Screenshots: the sign-in entry point"></button><a class="go" href="https://febc-staging-dl3fe6bkdq-as.a.run.app/login" target="_blank" rel="noopener"></a>Sign in</li></ul></span></div>
+    <div class="item live"><i></i><span><b>Submit feedback</b><ul><li class="lnk"><button type="button" class="shot" data-shots="screenshots/feedback-entry-public.jpg|screenshots/feedback-entry-app.jpg|screenshots/feedback-entry-banner.jpg" data-captions="from the public menu bar|from the top bar when signed in|from the banner on every page" aria-label="Screenshots: from the public menu bar"></button><a class="go" href="https://febc-staging-dl3fe6bkdq-as.a.run.app/feedback" target="_blank" rel="noopener"></a>Navigation to feedback page</li><li class="lnk"><button type="button" class="shot" data-shots="screenshots/feedback.jpg" data-captions="the page itself" aria-label="Screenshots: the page itself"></button><a class="go" href="https://febc-staging-dl3fe6bkdq-as.a.run.app/feedback" target="_blank" rel="noopener"></a>Feedback page</li><li class="lnk"><button type="button" class="shot" data-shots="screenshots/feedback-form.jpg" data-captions="prefilled with who you are and where you were" aria-label="Screenshots: prefilled with who you are and where you were"></button><a class="go" href="https://docs.google.com/forms/d/e/1FAIpQLSc1WBsaL6ZB7oKCYDEUnEOUTcznWzFk46dW-t0YjOffSsbcvw/viewform" target="_blank" rel="noopener"></a>Feedback form</li></ul></span></div>
+  </div>
+</section>
+
+<section class="role" id="office">
+  <div class="role-head">
+    <h2>The office</h2>
+    <p>Administrators &mdash; the January priority</p>
+  </div>
+  <div class="grid">
+    <div class="item live"><i></i><span><b>Manage people</b><ul><li class="lnk"><button type="button" class="shot" data-shots="screenshots/office-02-new-applications.jpg|screenshots/office-16-applicant-review.jpg" data-captions="applications waiting|reviewing one application" aria-label="Screenshots: applications waiting"></button><a class="go" href="https://febc-staging-dl3fe6bkdq-as.a.run.app/admin/account-registrations" target="_blank" rel="noopener"></a>Manage applicants</li><li class="lnk"><button type="button" class="shot" data-shots="screenshots/office-03-student-directory.jpg|screenshots/office-04-person-record.jpg" data-captions="the student directory|one person's record" aria-label="Screenshots: the student directory"></button><a class="go" href="https://febc-staging-dl3fe6bkdq-as.a.run.app/admin/students" target="_blank" rel="noopener"></a>Manage students</li><li class="lnk"><button type="button" class="shot" data-shots="screenshots/office-05-lecturer-directory.jpg" data-captions="the lecturer directory" aria-label="Screenshots: the lecturer directory"></button><a class="go" href="https://febc-staging-dl3fe6bkdq-as.a.run.app/admin/lecturers" target="_blank" rel="noopener"></a>Manage lecturers</li></ul></span></div>
+    <div class="item live"><i></i><span><b>Manage entities</b><ul><li class="lnk"><button type="button" class="shot" data-shots="screenshots/courses-01-catalogue.jpg|screenshots/courses-02-add-filter.jpg|screenshots/courses-03-by-type.jpg|screenshots/courses-04-by-department.jpg|screenshots/courses-05-filtered.jpg|screenshots/courses-06-course.jpg|screenshots/courses-07-class.jpg|screenshots/courses-08-edit-class.jpg|screenshots/courses-09-add-students.jpg|screenshots/courses-10-registered.jpg|screenshots/courses-11-grade.jpg|screenshots/courses-12-batch.jpg|screenshots/courses-13-remark.jpg" data-captions="the catalogue|filtering it|by course type|by department|six Greek courses|one course, and when it ran|one class|editing the class|adding students|the class after registering|choosing a grade|a batch of changes, before saving|a remark on one student" aria-label="Screenshots: the catalogue"></button><a class="go" href="https://febc-staging-dl3fe6bkdq-as.a.run.app/admin/courses" target="_blank" rel="noopener"></a>Manage courses</li><li class="lnk"><button type="button" class="shot" data-shots="screenshots/sem-00-classes.jpg|screenshots/sem-01-selected.jpg|screenshots/sem-02-copied.jpg|screenshots/sem-03-pasted.jpg|screenshots/sem-04-columns.jpg|screenshots/sem-05-copy-grades.jpg|screenshots/sem-06-copied-again.jpg|screenshots/sem-07-both-pastes.jpg|screenshots/sem-08-export-csv.jpg|screenshots/sem-09-csv-opened.jpg|screenshots/sem-10-view-transcripts.jpg|screenshots/sem-11-transcripts.jpg" data-captions="the semester's classes|three students picked, and what can be done with them|copied|pasted straight into a spreadsheet|choosing which columns to take|copying again, now with grades|copied|both pastes, side by side|exporting a CSV instead|the CSV, opened|transcripts for the three|one of them, on screen" aria-label="Screenshots: the semester's classes"></button><a class="go" href="https://febc-staging-dl3fe6bkdq-as.a.run.app/admin/academic-terms/AY2026-27Sem1" target="_blank" rel="noopener"></a>Manage current semester</li><li class="lnk"><button type="button" class="shot" data-shots="screenshots/office-07-academic-terms.jpg" data-captions="the academic terms" aria-label="Screenshots: the academic terms"></button><a class="go" href="https://febc-staging-dl3fe6bkdq-as.a.run.app/admin/academic-terms" target="_blank" rel="noopener"></a>Manage academic terms</li></ul></span></div>
+    <div class="item live"><i></i><span><b>Generate reports in bulk</b><ul><li class="lnk"><button type="button" class="shot" data-shots="screenshots/reports-01-transcript-unofficial.jpg|screenshots/reports-02-transcript-official.jpg" data-captions="an unofficial transcript|an official one, on the letterhead" aria-label="Screenshots: an unofficial transcript"></button><a class="go" href="https://febc-staging-dl3fe6bkdq-as.a.run.app/admin/reports/transcripts" target="_blank" rel="noopener"></a>Unofficial and official transcripts</li><li class="lnk"><button type="button" class="shot" data-shots="screenshots/reports-03-graduation-certificate.jpg" data-captions="a certificate, once the award is conferred" aria-label="Screenshots: a certificate, once the award is conferred"></button><a class="go" href="https://febc-staging-dl3fe6bkdq-as.a.run.app/admin/reports/graduation-certificates" target="_blank" rel="noopener"></a>Graduation certificates</li><li class="lnk"><button type="button" class="shot" data-shots="screenshots/reports-04-grade-sheet.jpg" data-captions="a grade sheet, to fill in by hand" aria-label="Screenshots: a grade sheet, to fill in by hand"></button>Grade sheets</li><li class="lnk"><button type="button" class="shot" data-shots="screenshots/reports-05-attendance-sheet.jpg" data-captions="an attendance sheet, a column per week" aria-label="Screenshots: an attendance sheet, a column per week"></button>Attendance sheets</li></ul><span class="note">Grade and attendance sheets are generated to order currently</span></span></div>
+    <div class="item part"><i></i><span><b>Manage finances</b><ul><li class="lnk"><a class="go" href="https://febc-staging-dl3fe6bkdq-as.a.run.app/admin/academic-terms" target="_blank" rel="noopener"></a>A term's price list, and what a student's term costs</li><li class="gap lnk"><button type="button" class="shot" data-shots="screenshots/finance-2.jpg" data-captions="a part-time student charged on registering, with no office step" aria-label="Screenshots: a part-time student charged on registering, with no office step"></button>Charge a part-time student automatically when they register</li><li class="gap lnk"><button type="button" class="shot" data-shots="screenshots/finance-1.jpg" data-captions="the term's price list, and how each enrolment type uses it" aria-label="Screenshots: the term's price list, and how each enrolment type uses it"></button>Work out a full-time student's fees, for the office to adjust before publishing</li><li class="gap lnk"><button type="button" class="shot" data-shots="screenshots/finance-3.jpg" data-captions="changing a fee, with a reason kept against it" aria-label="Screenshots: changing a fee, with a reason kept against it"></button>Manage the fees charged in a student's term</li><li class="gap lnk"><button type="button" class="shot" data-shots="screenshots/finance-4.jpg" data-captions="payments recorded against the term" aria-label="Screenshots: payments recorded against the term"></button>Manage the transactions against a student's term</li><li class="gap lnk"><button type="button" class="shot" data-shots="screenshots/finance-5.jpg" data-captions="a statement verified and locked" aria-label="Screenshots: a statement verified and locked"></button>Manage a verified statement for a student's term</li><li class="gap lnk"><button type="button" class="shot" data-shots="screenshots/finance-6.jpg" data-captions="a church, and the students it sponsors" aria-label="Screenshots: a church, and the students it sponsors"></button>Manage the fees and transactions of one sponsor organisation</li></ul><span class="note">Only the price list is built so far; the pictures are a rough prototype</span></span></div>
+    <div class="item live"><i></i><span><b>Control access, for security</b><ul><li class="lnk"><button type="button" class="shot" data-shots="screenshots/access-01-add-email.jpg|screenshots/access-02-added.jpg|screenshots/access-03-restrict.jpg|screenshots/access-04-restrict-confirm.jpg|screenshots/access-05-restricted.jpg|screenshots/access-06-open.jpg|screenshots/access-07-open-confirm.jpg|screenshots/access-08-opened.jpg" data-captions="adding an address to the allowlist|added|restricting sign-in|it says plainly who will be shut out|restricted, with a banner on every page|opening it again|the allowed emails are kept|open to everyone again" aria-label="Screenshots: adding an address to the allowlist"></button>Control who may sign in</li><li class="lnk"><button type="button" class="shot" data-shots="screenshots/access-09-close-applications.jpg|screenshots/access-10-close-confirm.jpg|screenshots/access-11-closed.jpg|screenshots/access-12-applicant-view.jpg" data-captions="closing account applications|pending applicants keep their details|applications are closed|what someone applying sees then" aria-label="Screenshots: closing account applications"></button>Open and close account applications</li></ul><span class="note">Only the system owner&rsquo;s own account can open this screen</span></span></div>
+  </div>
+</section>
+
+<section class="role" id="lecturers">
+  <div class="role-head">
+    <h2>Lecturers</h2>
+    <p>Their own classes, and those students</p>
+  </div>
+  <div class="grid">
+    <div class="item live"><i></i><span><b>Manage their own classes</b><ul><li class="lnk"><button type="button" class="shot" data-shots="screenshots/lecturer-01-my-classes.jpg" data-captions="every class this lecturer teaches" aria-label="Screenshots: every class this lecturer teaches"></button><a class="go" href="https://febc-staging-dl3fe6bkdq-as.a.run.app/lecturer/my-classes" target="_blank" rel="noopener"></a>View all the classes they teach</li><li class="lnk"><button type="button" class="shot" data-shots="screenshots/lecturer-02-class.jpg" data-captions="one class, and the students in it" aria-label="Screenshots: one class, and the students in it"></button>Manage class information</li><li>View students registered in the class</li><li class="lnk"><button type="button" class="shot" data-shots="screenshots/lecturer-03-grade-menu.jpg|screenshots/lecturer-04-second-change.jpg|screenshots/lecturer-05-two-changes.jpg|screenshots/lecturer-06-saved.jpg" data-captions="choosing a grade|a second change, on another student|both changes, before saving|saved" aria-label="Screenshots: choosing a grade"></button>Modify students' grades</li><li class="lnk"><button type="button" class="shot" data-shots="screenshots/lecturer-07-remark.jpg" data-captions="a remark on one student" aria-label="Screenshots: a remark on one student"></button>Modify remarks for that class</li><li class="lnk"><button type="button" class="shot" data-shots="screenshots/lecturer-blocked-roster.jpg" data-captions="a class this lecturer does not teach" aria-label="Screenshots: a class this lecturer does not teach"></button>Cannot see classes they are not teaching</li><li class="lnk"><button type="button" class="shot" data-shots="screenshots/lecturer-blocked-person.jpg" data-captions="a student this lecturer does not teach" aria-label="Screenshots: a student this lecturer does not teach"></button>Cannot see information of students they are not teaching</li></ul></span></div>
+    <div class="item live"><i></i><span><b>Manage entities</b><ul><li class="lnk"><button type="button" class="shot" data-shots="screenshots/lecturer-08-research-papers.jpg" data-captions="the research paper catalogue" aria-label="Screenshots: the research paper catalogue"></button><a class="go" href="https://febc-staging-dl3fe6bkdq-as.a.run.app/lecturer/research-papers" target="_blank" rel="noopener"></a>View research paper catalogue</li><li class="lnk"><button type="button" class="shot" data-shots="screenshots/lecturer-09-courses.jpg" data-captions="the course catalogue" aria-label="Screenshots: the course catalogue"></button><a class="go" href="https://febc-staging-dl3fe6bkdq-as.a.run.app/lecturer/courses" target="_blank" rel="noopener"></a>View publicly available course catalogue</li></ul></span></div>
+    
+    <div class="item none"><i></i><span><b>Collect assignments and set quizzes</b></span></div>
+  </div>
+</section>
+
+<section class="role" id="students">
+  <div class="role-head">
+    <h2>Students</h2>
+    <p>Their own records, and nobody else's</p>
+  </div>
+  <div class="grid">
+    <div class="item live"><i></i><span><b>Part-time students can register for their own courses</b><ul><li class="lnk"><button type="button" class="shot" data-shots="screenshots/reg-01-semester.jpg" data-captions="registration open on their own semester" aria-label="Screenshots: registration open on their semester"></button><a class="go" href="https://febc-staging-dl3fe6bkdq-as.a.run.app/student/my-academic-terms/AY2026-27Sem2" target="_blank" rel="noopener"></a>Open registration from their own semester</li><li class="lnk"><button type="button" class="shot" data-shots="screenshots/reg-02-form.jpg" data-captions="the courses on offer, with credits and times" aria-label="Screenshots: the courses on offer"></button>Choose courses for a programme, for credit or audit</li><li class="lnk"><button type="button" class="shot" data-shots="screenshots/reg-03-chosen.jpg" data-captions="the fee works itself out as courses are picked" aria-label="Screenshots: the fee as courses are picked"></button>See what it costs as they choose</li><li class="lnk"><button type="button" class="shot" data-shots="screenshots/reg-04-review.jpg|screenshots/reg-05-done.jpg|screenshots/reg-06-fees.jpg" data-captions="the whole registration, and the total, before anything is sent|submitted, with the courses registered|the fee it produced, and how to pay it" aria-label="Screenshots: the confirmation"></button>Confirm once, with the total in front of them</li></ul><span class="note">A student submits once; changes after that go through the office</span></span></div>
+    <div class="item part"><i></i><span><b>Manage their own records</b><ul><li class="lnk"><button type="button" class="shot" data-shots="screenshots/student-01-profile.jpg" data-captions="their own record, as they see it" aria-label="Screenshots: their own record"></button><a class="go" href="https://febc-staging-dl3fe6bkdq-as.a.run.app/student/my-profile" target="_blank" rel="noopener"></a>View their own personal records</li><li class="lnk"><button type="button" class="shot" data-shots="screenshots/student-02-finances.jpg" data-captions="what they owe, and how to pay it" aria-label="Screenshots: what they owe"></button><a class="go" href="https://febc-staging-dl3fe6bkdq-as.a.run.app/student/my-finances" target="_blank" rel="noopener"></a>View their own financial records</li><li class="gap">Update their own contacts and address fields</li></ul></span></div>
+    <div class="item live"><i></i><span><b>Manage their own academic records</b><ul><li class="lnk"><button type="button" class="shot" data-shots="screenshots/student-07-grading-scale.jpg" data-captions="the grading scale" aria-label="Screenshots: the grading scale"></button><a class="go" href="https://febc-staging-dl3fe6bkdq-as.a.run.app/student/grading-scale" target="_blank" rel="noopener"></a>View the grading scale</li><li class="lnk"><button type="button" class="shot" data-shots="screenshots/student-03-courses.jpg" data-captions="every course taken, with its grade" aria-label="Screenshots: every course taken"></button><a class="go" href="https://febc-staging-dl3fe6bkdq-as.a.run.app/student/my-courses" target="_blank" rel="noopener"></a>View their courses taken</li><li class="lnk"><button type="button" class="shot" data-shots="screenshots/student-04-programmes.jpg|screenshots/student-10-programme.jpg" data-captions="the programmes they are reading for|one programme &mdash; what was admitted, earned and taken" aria-label="Screenshots: their programmes"></button><a class="go" href="https://febc-staging-dl3fe6bkdq-as.a.run.app/student/my-programmes" target="_blank" rel="noopener"></a>View their academic programme information</li><li class="lnk"><button type="button" class="shot" data-shots="screenshots/student-05-semesters.jpg|screenshots/student-09-semester.jpg" data-captions="the semesters they have enrolled in|one semester, and what was taken in it" aria-label="Screenshots: the semesters they have enrolled in"></button><a class="go" href="https://febc-staging-dl3fe6bkdq-as.a.run.app/student/my-academic-terms" target="_blank" rel="noopener"></a>View the academic terms they have enrolled in</li><li class="lnk"><button type="button" class="shot" data-shots="screenshots/student-08-research-papers.jpg" data-captions="their own research papers" aria-label="Screenshots: their own research papers"></button><a class="go" href="https://febc-staging-dl3fe6bkdq-as.a.run.app/student/my-research-papers" target="_blank" rel="noopener"></a>View their own research papers</li></ul></span></div>
+  </div>
+</section>
+
+<section class="role" id="system">
+  <div class="role-head">
+    <h2>The system itself</h2>
+    <p>How the college checks on it</p>
+  </div>
+  <div class="grid">
+    <div class="item live"><i></i><span><b>Track every change</b><ul><li class="lnk"><button type="button" class="shot" data-shots="screenshots/system-01-audit-log.jpg" data-captions="the audit log" aria-label="Screenshots: the audit log"></button><a class="go" href="https://febc-staging-dl3fe6bkdq-as.a.run.app/admin/audit-logs" target="_blank" rel="noopener"></a>Who changed what, and when</li></ul></span></div>
+    <div class="item live"><i></i><span><b>See system health</b><ul><li class="lnk"><a class="go" href="https://febc-staging-dl3fe6bkdq-as.a.run.app/admin/system-health" target="_blank" rel="noopener"></a>Which build is running</li></ul></span></div>
+  </div>
+</section>
+
+
+<footer class="close">
+  <p><strong>Fulfilled, not finished.</strong> A green case means the college can do that thing today.
+  Several could be done better, and saying so is the point of the word.</p>
+  <p>The links above need no account. Everything behind sign-in can be tried on a practice copy of the
+  system, with invented students rather than real ones; the address and the code are at the top of this page. Anything on
+  this page can also be shown working here and now.</p>
+</footer>
+
+</div>
+<script>
+  // Mark a card once its link has been opened, so a reader can see where they have
+  // already been. :visited cannot do this — browsers allow only colour there, not a
+  // changed glyph — so it is remembered here. Storage can be refused or unavailable,
+  // in which case the marks simply last for the one session.
+  (() => {
+    const KEY = 'febc-map-seen'
+    let seen
+    try { seen = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')) } catch { seen = new Set() }
+    document.querySelectorAll('.go').forEach((link) => {
+      const href = link.getAttribute('href')
+      if (seen.has(href)) link.classList.add('seen')
+      link.addEventListener('click', () => {
+        link.classList.add('seen')
+        seen.add(href)
+        try { localStorage.setItem(KEY, JSON.stringify([...seen])) } catch { /* not essential */ }
+      })
+    })
+  })()
+</script>
+<div id="shot-view" role="dialog" aria-modal="true" aria-label="Screenshot">
+  <button type="button" class="step prev" aria-label="Previous screenshot">&#8249;</button>
+  <img alt="">
+  <button type="button" class="step next" aria-label="Next screenshot">&#8250;</button>
+  <p><b id="shot-label"></b> &nbsp;&middot;&nbsp; <span id="shot-count"></span> &nbsp;&middot;&nbsp; arrow keys to move, Escape to close</p>
+</div>
+
+<script>
+  // A screenshot opens over the map rather than replacing it, and the arrow keys
+  // walk the whole set, so one click gets you a tour instead of one picture.
+  (() => {
+    const view = document.getElementById('shot-view')
+    const image = view.querySelector('img')
+    const label = document.getElementById('shot-label')
+    const count = document.getElementById('shot-count')
+
+    // One flat list in document order, so the arrows walk every picture on the page
+    // while a click still starts at the one you asked for.
+    const frames = []
+    document.querySelectorAll('.shot').forEach((button) => {
+      const files = button.dataset.shots.split('|')
+      const captions = button.dataset.captions.split('|')
+      button.dataset.from = frames.length
+      files.forEach((src, i) => frames.push({ src, caption: captions[i] ?? captions[0] }))
+    })
+    if (!frames.length) return
+
+    let at = 0
+    const show = (index) => {
+      at = (index + frames.length) % frames.length
+      image.src = frames[at].src
+      image.alt = frames[at].caption
+      label.textContent = frames[at].caption
+      count.textContent = `${at + 1} of ${frames.length}`
+      view.setAttribute('open', '')
+    }
+    const close = () => { view.removeAttribute('open'); image.removeAttribute('src') }
+
+    document.querySelectorAll('.shot').forEach((button) => {
+      // The mark sits inside a link row, so its click must not follow the link.
+      button.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); show(Number(button.dataset.from)) })
+    })
+    view.querySelector('.prev').addEventListener('click', (e) => { e.stopPropagation(); show(at - 1) })
+    view.querySelector('.next').addEventListener('click', (e) => { e.stopPropagation(); show(at + 1) })
+    // A click on the picture itself should not dismiss what you are looking at.
+    image.addEventListener('click', (e) => e.stopPropagation())
+    view.addEventListener('click', close)
+    document.addEventListener('keydown', (event) => {
+      if (!view.hasAttribute('open')) return
+      if (event.key === 'Escape') close()
+      if (event.key === 'ArrowRight') show(at + 1)
+      if (event.key === 'ArrowLeft') show(at - 1)
+    })
+  })()
+</script>
+
+</body>
+</html>
