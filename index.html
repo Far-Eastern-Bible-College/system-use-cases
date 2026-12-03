@@ -188,9 +188,6 @@ section.role { margin-top: 34px; break-inside: avoid; }
 
 .sub { font-family: var(--sans); font-size: 0.76rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); margin: 18px 0 0; font-weight: 600; }
 
-footer.close { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--rule); color: var(--ink-soft); font-size: 0.9rem; max-width: 72ch; }
-footer.close p { margin: 0 0 9px; }
-footer.close strong { color: var(--ink); }
 
 @media print {
   body { background: #fff; font-size: 10.5pt; }
@@ -228,11 +225,11 @@ section.role { scroll-margin-top: 14px; }
 
   <p class="tryit"><b>Try any of it.</b>
     Every link below opens the real system on its test site, where all the people and
-    records are invented. Signing in as a student, a lecturer or the office needs an
-    access code &mdash; ask Sam for one.</p>
+    records are invented. Signing in as a student, a lecturer or an
+    administrator needs an access code &mdash; ask for one if required.</p>
 <nav class="toc">
   <p><b>Use cases</b>
-    <a href="#everyone">Everyone</a> &middot; <a href="#office">The office</a> &middot;
+    <a href="#everyone">Anyone</a> &middot; <a href="#office">Administrators</a> &middot;
     <a href="#lecturers">Lecturers</a> &middot; <a href="#students">Students</a> &middot;
     <a href="#system">The system itself</a></p>
 </nav>
@@ -241,8 +238,7 @@ section.role { scroll-margin-top: 14px; }
 
 <section class="role" id="everyone">
   <div class="role-head">
-    <h2>Everyone</h2>
-    <p>No account needed</p>
+    <h2>Anyone</h2>
   </div>
   <div class="grid">
     <div class="item live"><i></i><span><b>View the public pages</b><ul><li class="lnk"><button type="button" class="shot" data-shots="screenshots/public-home.jpg|screenshots/public-footer.jpg" data-captions="the home page|the footer, on every page" aria-label="Screenshots: the home page"></button><a class="go" href="https://febc-staging-dl3fe6bkdq-as.a.run.app/" target="_blank" rel="noopener"></a>The site itself</li><li class="lnk"><button type="button" class="shot" data-shots="screenshots/public-menu-college.jpg|screenshots/public-menu-about.jpg" data-captions="the College menu|the About FEBC menu" aria-label="Screenshots: the College menu"></button><a class="go" href="https://febc-staging-dl3fe6bkdq-as.a.run.app/college" target="_blank" rel="noopener"></a>Everything reachable from the menus</li><li class="lnk"><button type="button" class="shot" data-shots="screenshots/public-search.jpg" data-captions="searching any page" aria-label="Screenshots: searching any page"></button><a class="go" href="https://febc-staging-dl3fe6bkdq-as.a.run.app/" target="_blank" rel="noopener"></a>Search across the whole site</li><li class="lnk"><button type="button" class="shot" data-shots="screenshots/join.jpg" data-captions="the Join FEBC page" aria-label="Screenshots: the Join FEBC page"></button><a class="go" href="https://febc-staging-dl3fe6bkdq-as.a.run.app/join" target="_blank" rel="noopener"></a>Join FEBC page</li><li class="lnk"><button type="button" class="shot" data-shots="screenshots/public-semester-timetable.jpg|screenshots/public-semester-timetable-proto-1.jpg|screenshots/public-semester-timetable-proto-2.jpg" data-captions="the semester timetable|being built &mdash; the whole timetable, with a button to pick your own courses|the same page with three courses picked" aria-label="Screenshots: the semester timetable"></button><a class="go" href="https://febc-staging-dl3fe6bkdq-as.a.run.app/college/academics/semester-timetable" target="_blank" rel="noopener"></a>Semester timetable</li><li class="lnk"><button type="button" class="shot" data-shots="screenshots/public-btfe-brochure.jpg|screenshots/public-btfe-brochure-2.jpg|screenshots/public-btfe-page.jpg" data-captions="page 1 &mdash; the day classes|page 2 &mdash; the night and online classes, and how to register|the same courses as a page on the site, being built now" aria-label="Screenshots: the BTFE brochure for January to April 2027"></button><a class="go" href="https://drive.google.com/file/d/1Xtck81TjqY5WklwkoJFOL2r0-MBphudk/view" target="_blank" rel="noopener"></a>BTFE brochure <em class="aside">&mdash; January to April 2027, and the page it will live on</em></li></ul></span></div>
@@ -253,8 +249,7 @@ section.role { scroll-margin-top: 14px; }
 
 <section class="role" id="office">
   <div class="role-head">
-    <h2>The office</h2>
-    <p>Administrators &mdash; the January priority</p>
+    <h2>Administrators</h2>
   </div>
   <div class="grid">
     <div class="item live"><i></i><span><b>Manage people</b><ul><li class="lnk"><button type="button" class="shot" data-shots="screenshots/office-02-new-applications.jpg|screenshots/office-16-applicant-review.jpg" data-captions="applications waiting|reviewing one application" aria-label="Screenshots: applications waiting"></button><a class="go" href="https://febc-staging-dl3fe6bkdq-as.a.run.app/admin/account-registrations" target="_blank" rel="noopener"></a>Manage applicants</li><li class="lnk"><button type="button" class="shot" data-shots="screenshots/office-03-student-directory.jpg|screenshots/office-04-person-record.jpg" data-captions="the student directory|one person's record" aria-label="Screenshots: the student directory"></button><a class="go" href="https://febc-staging-dl3fe6bkdq-as.a.run.app/admin/students" target="_blank" rel="noopener"></a>Manage students</li><li class="lnk"><button type="button" class="shot" data-shots="screenshots/office-05-lecturer-directory.jpg" data-captions="the lecturer directory" aria-label="Screenshots: the lecturer directory"></button><a class="go" href="https://febc-staging-dl3fe6bkdq-as.a.run.app/admin/lecturers" target="_blank" rel="noopener"></a>Manage lecturers</li></ul></span></div>
@@ -293,22 +288,12 @@ section.role { scroll-margin-top: 14px; }
 <section class="role" id="system">
   <div class="role-head">
     <h2>The system itself</h2>
-    <p>How the college checks on it</p>
   </div>
   <div class="grid">
     <div class="item live"><i></i><span><b>Track every change</b><ul><li class="lnk"><button type="button" class="shot" data-shots="screenshots/system-01-audit-log.jpg" data-captions="the audit log" aria-label="Screenshots: the audit log"></button><a class="go" href="https://febc-staging-dl3fe6bkdq-as.a.run.app/admin/audit-logs" target="_blank" rel="noopener"></a>Who changed what, and when</li></ul></span></div>
     <div class="item live"><i></i><span><b>See system health</b><ul><li class="lnk"><a class="go" href="https://febc-staging-dl3fe6bkdq-as.a.run.app/admin/system-health" target="_blank" rel="noopener"></a>Which build is running</li></ul></span></div>
   </div>
 </section>
-
-
-<footer class="close">
-  <p><strong>Fulfilled, not finished.</strong> A green case means the college can do that thing today.
-  Several could be done better, and saying so is the point of the word.</p>
-  <p>The links above need no account. Everything behind sign-in can be tried on a practice copy of the
-  system, with invented students rather than real ones; the address and the code are at the top of this page. Anything on
-  this page can also be shown working here and now.</p>
-</footer>
 
 </div>
 <script>
